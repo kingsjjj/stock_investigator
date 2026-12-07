@@ -11,7 +11,7 @@ import type {
   RateDirection,
   RateOutlook,
   RiskItem,
-} from '../src/types/market.ts';
+} from '../src/types/market';
 
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes for fresher live quotes
 

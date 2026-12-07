@@ -1,10 +1,19 @@
-import type { Request, Response } from 'express';
-import { getCachedMarketBrief } from '../lib/marketBrief.ts';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getCachedMarketBrief } from '../lib/marketBrief';
+
+interface VercelRequest extends IncomingMessage {
+  query?: Record<string, string | string[] | undefined>;
+}
+
+interface VercelResponse extends ServerResponse {
+  status(code: number): VercelResponse;
+  json(body: unknown): void;
+}
 
 /**
  * Vercel Serverless Function handler for GET /api/market-brief.
  */
-export default async function handler(req: Request, res: Response) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method Not Allowed' });
     return;
