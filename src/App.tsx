@@ -65,10 +65,22 @@ export default function App() {
     try {
       const endpoint = forceRefresh ? '/api/market-brief?refresh=1' : '/api/market-brief';
       const res = await fetch(endpoint);
-      const payload = (await res.json()) as MarketBriefResponse & { error?: string };
+      const rawText = await res.text();
+      let payload: (MarketBriefResponse & { error?: string }) | null = null;
+      try {
+        payload = JSON.parse(rawText) as MarketBriefResponse & { error?: string };
+      } catch {
+        payload = null;
+      }
 
       if (!res.ok) {
-        throw new Error(payload.error || '시장 브리핑 데이터를 불러오지 못했습니다.');
+        throw new Error(
+          payload?.error || `시장 브리핑 API 응답 오류 (HTTP ${res.status})`
+        );
+      }
+
+      if (!payload) {
+        throw new Error('시장 브리핑 API가 올바른 JSON 데이터를 반환하지 않았습니다.');
       }
 
       setBrief(payload);
